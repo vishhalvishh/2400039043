@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Attendance with useReducer</title>
+    <!-- React and Babel CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      table, th, td { border:1px solid #000; border-collapse:collapse; padding:4px; }
+      button { margin:0 2px; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useReducer } = React;
+
+      const initialStudents = [
+        { id: 1, name: "Alice", status: "Absent" },
+        { id: 2, name: "Bob", status: "Absent" },
+        { id: 3, name: "Charlie", status: "Absent" }
+      ];
+
+      function reducer(state, action) {
+        switch (action.type) {
+          case "MARK_PRESENT":
+            return state.map(s =>
+              s.id === action.id ? { ...s, status: "Present" } : s
+            );
+          case "MARK_ABSENT":
+            return state.map(s =>
+              s.id === action.id ? { ...s, status: "Absent" } : s
+            );
+          case "RESET":
+            return initialStudents;
+          default:
+            return state;
+        }
+      }
+
+      function AttendanceApp() {
+        const [students, dispatch] = useReducer(reducer, initialStudents);
+
+        return (
+          <div>
+            <h2>Classroom Attendance</h2>
+            <button onClick={() => dispatch({ type: "RESET" })}>Reset List</button>
+            <table>
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Name</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {students.map(s => (
+                  <tr key={s.id}>
+                    <td>{s.id}</td>
+                    <td>{s.name}</td>
+                    <td>{s.status}</td>
+                    <td>
+                      <button onClick={() => dispatch({ type: "MARK_PRESENT", id: s.id })}>
+                        Present
+                      </button>
+                      <button onClick={() => dispatch({ type: "MARK_ABSENT", id: s.id })}>
+                        Absent
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<AttendanceApp />);
+    </script>
+  </body>
+</html>
